@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+
+{% block title %}Edit Siswa{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="d-flex align-items-center justify-content-between mb-3">
+        <div class="d-flex align-items-center">
+            <i class="bi bi-pencil-square text-primary me-2"></i>
+            <h4 class="mb-0 fw-bold text-primary">Edit Siswa - {{ current_class }} (Halaman {{ current_page }} dari {{ total_pages }})</h4>
+        </div>
+        <a href="{{ url_for('tambah_siswa') }}" class="btn btn-success">
+            <i class="bi bi-person-plus-fill"></i> Tambah Siswa Baru
+        </a>
+    </div>
+
+    <!-- Pagination -->
+    <nav aria-label="Class pagination" class="mb-4">
+        <ul class="pagination justify-content-center">
+            {% if current_page > 1 %}
+            <li class="page-item">
+                <a class="page-link" href="{{ url_for('edit_siswa', page=current_page-1) }}">Previous</a>
+            </li>
+            {% endif %}
+            {% for i in range(1, total_pages+1) %}
+            <li class="page-item {% if i == current_page %}active{% endif %}">
+                <a class="page-link" href="{{ url_for('edit_siswa', page=i) }}">{{ class_order[i-1] }}</a>
+            </li>
+            {% endfor %}
+            {% if current_page < total_pages %}
+            <li class="page-item">
+                <a class="page-link" href="{{ url_for('edit_siswa', page=current_page+1) }}">Next</a>
+            </li>
+            {% endif %}
+        </ul>
+    </nav>
+
+    {% if students %}
+    <div class="table-responsive">
+        <table class="table table-striped table-hover">
+            <thead class="table-dark">
+                <tr>
+                    <th>NIS</th>
+                    <th>Nama</th>
+                    <th>Kelas</th>
+                    <th>L/P</th>
+                    <th>Aksi</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for student in students %}
+                <tr>
+                    <form method="post" action="{{ url_for('update_siswa') }}">
+                        <input type="hidden" name="old_nis" value="{{ student.NIS }}">
+                        <input type="hidden" name="current_page" value="{{ current_page }}">
+                        <td>
+                            <input type="text" class="form-control" name="nis" value="{{ student.NIS }}" required>
+                        </td>
+                        <td>
+                            <input type="text" class="form-control" name="nama" value="{{ student.Nama }}" required>
+                        </td>
+                        <td>
+                            <select class="form-select" name="kelas" required>
+                                {% for kelas in class_order %}
+                                <option value="{{ kelas }}" {% if kelas == student.Kelas %}selected{% endif %}>{{ kelas }}</option>
+                                {% endfor %}
+                            </select>
+                        </td>
+                        <td>
+                            <select class="form-select" name="lp" required>
+                                <option value="L" {% if student['L/P'] == 'L' %}selected{% endif %}>L</option>
+                                <option value="P" {% if student['L/P'] == 'P' %}selected{% endif %}>P</option>
+                            </select>
+                        </td>
+                        <td>
+                            <button type="submit" class="btn btn-primary btn-sm">Update</button>
+                        </td>
+                    </form>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="alert alert-info" role="alert">
+        Tidak ada siswa di kelas {{ current_class }}.
+    </div>
+    {% endif %}
+
+    <div class="mt-4">
+        <a href="{{ url_for('index') }}" class="btn btn-secondary">Kembali ke Dashboard</a>
+    </div>
+</div>
+
+{% block scripts %}
+<script>
+    // Optional: Add confirmation before update
+    document.querySelectorAll('form').forEach(form => {
+        form.addEventListener('submit', function(e) {
+            if (!confirm('Apakah Anda yakin ingin mengupdate data siswa ini?')) {
+                e.preventDefault();
+            }
+        });
+    });
+</script>
+{% endblock %}
+{% endblock %}

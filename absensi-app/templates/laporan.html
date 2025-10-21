@@ -1,0 +1,176 @@
+{% extends "base.html" %}
+
+{% block title %}Laporan Absensi{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+    <div class="card shadow-sm border-0" style="border-radius:18px;">
+        <div class="card-body p-3">
+            <form method="POST" action="{{ url_for('laporan') }}">
+                <div class="row g-3 align-items-end">
+                    <div class="col-md-5">
+                        <label for="start_date" class="form-label fw-semibold text-muted small mb-1">Tanggal Mulai</label>
+                        <div class="input-group input-group-sm">
+                            <span class="input-group-text bg-white border-end-0"><i class="bi bi-calendar3 text-primary"></i></span>
+                            <input type="date" class="form-control form-control-sm border-start-0 rounded-end rounded-3 shadow-sm" id="start_date" name="start_date" value="{{ start_date or '' }}" required>
+                        </div>
+                    </div>
+                    <div class="col-md-5">
+                        <label for="end_date" class="form-label fw-semibold text-muted small mb-1">Tanggal Akhir</label>
+                        <div class="input-group input-group-sm">
+                            <span class="input-group-text bg-white border-end-0"><i class="bi bi-calendar3 text-primary"></i></span>
+                            <input type="date" class="form-control form-control-sm border-start-0 rounded-end rounded-3 shadow-sm" id="end_date" name="end_date" value="{{ end_date or '' }}" required>
+                        </div>
+                    </div>
+                    <div class="col-md-2">
+                        <button type="submit" class="btn btn-primary w-100 rounded-3 shadow-sm" style="font-weight:500;">
+                            <i class="bi bi-funnel-fill me-1"></i>Filter
+                        </button>
+                    </div>
+                </div>
+                <div class="form-text small mt-2 text-center">
+                    Atau biarkan kosong untuk menampilkan semua tanggal.
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div class="card shadow-sm border-0 mb-4" style="border-radius:18px;">
+    <div class="card-header bg-primary text-white" style="border-radius:18px 18px 0 0; font-weight:600; font-size:1.1rem;">
+        Laporan Absensi {{ display_date }}{% if selected_class != 'All' %} - Kelas {{ selected_class }}{% endif %}
+    </div>
+    <div class="card-body p-4">
+        {% if laporan %}
+            {% for tanggal, records in laporan.items() %}
+                <h6 class="mt-4 mb-2 fw-bold text-primary">Tanggal: {{ tanggal }}</h6>
+                <div class="table-responsive mb-4">
+                    <table class="table align-middle table-hover table-borderless">
+                        <thead class="table-light sticky-top">
+                            <tr>
+                                <th>Jam</th>
+                                <th>NIS</th>
+                                <th>Nama</th>
+                                <th>Kelas</th>
+                                <th>Status</th>
+                                <th>Keterangan</th>
+                                <th>Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for row in records %}
+                            <tr>
+                                <td>{{ row.Jam }}</td>
+                                <td>{{ row.NIS }}</td>
+                                <td>{{ row.Nama }}</td>
+                                <td>{{ row.Kelas }}</td>
+                                <td>
+                                    <span id="status-lap-{{ loop.index0 }}">
+                                        {% if row.Status == 'Hadir' %}
+                                            <span class="badge bg-success bg-opacity-75 px-3 py-2">Hadir</span>
+                                        {% elif row.Status == 'Izin' %}
+                                            <span class="badge bg-info text-dark bg-opacity-75 px-3 py-2">Izin</span>
+                                        {% elif row.Status == 'Sakit' %}
+                                            <span class="badge bg-warning text-dark bg-opacity-75 px-3 py-2">Sakit</span>
+                                        {% elif row.Status == 'Dispensasi' %}
+                                            <span class="badge bg-primary bg-opacity-75 px-3 py-2">Dispensasi</span>
+                                        {% else %}
+                                            <span class="badge bg-danger bg-opacity-75 px-3 py-2">Alpha</span>
+                                        {% endif %}
+                                    </span>
+                                    <form method="POST" action="{{ url_for('edit_status') }}" class="d-none mt-2" id="form-status-lap-{{ loop.index0 }}">
+                                        <input type="hidden" name="nis" value="{{ row.NIS }}">
+                                        <input type="hidden" name="tanggal" value="{{ tanggal }}">
+                                        <input type="hidden" name="jam" value="{{ row.Jam }}">
+                                        <div class="input-group input-group-sm">
+                                            <select name="status" class="form-select">
+                                                <option value="Hadir" {% if row.Status == 'Hadir' %}selected{% endif %}>Hadir</option>
+                                                <option value="Izin" {% if row.Status == 'Izin' %}selected{% endif %}>Izin</option>
+                                                <option value="Sakit" {% if row.Status == 'Sakit' %}selected{% endif %}>Sakit</option>
+                                                <option value="Dispensasi" {% if row.Status == 'Dispensasi' %}selected{% endif %}>Dispensasi</option>
+                                                <option value="Alpha" {% if row.Status == 'Alpha' %}selected{% endif %}>Alpha</option>
+                                            </select>
+                                            <button type="submit" class="btn btn-success btn-sm"><i class="bi bi-save"></i></button>
+                                            <button type="button" class="btn btn-secondary btn-sm" onclick="toggleStatusEditLap('{{ loop.index0 }}', false)"><i class="bi bi-x"></i></button>
+                                        </div>
+                                    </form>
+                                    <button class="btn btn-outline-primary btn-sm mt-1" onclick="toggleStatusEditLap('{{ loop.index0 }}', true)"><i class="bi bi-pencil"></i></button>
+                                </td>
+                                <td>
+                                    <span id="keterangan-lap-{{ loop.index0 }}">
+                                        {{ row.Keterangan or '' }}
+                                        {% if row.BuktiGambar %}
+                                            <br><a href="{{ url_for('static', filename='uploads/' + row.BuktiGambar) }}" target="_blank">
+                                                <img src="{{ url_for('static', filename='uploads/' + row.BuktiGambar) }}" alt="Bukti" style="max-width:60px;max-height:60px;border-radius:6px;box-shadow:0 1px 4px #aaa;">
+                                            </a>
+                                        {% endif %}
+                                    </span>
+                                    <form method="POST" action="{{ url_for('edit_keterangan') }}" enctype="multipart/form-data" class="d-none mt-2" id="form-edit-lap-{{ loop.index0 }}">
+                                        <input type="hidden" name="nis" value="{{ row.NIS }}">
+                                        <input type="hidden" name="tanggal" value="{{ tanggal }}">
+                                        <input type="hidden" name="jam" value="{{ row.Jam }}">
+                                        <div class="input-group input-group-sm mb-1">
+                                            <input type="text" name="keterangan" class="form-control" value="{{ row.Keterangan or '' }}" placeholder="Masukkan keterangan">
+                                        </div>
+                                        <div class="mb-1">
+                                            <input type="file" name="bukti_gambar" class="form-control form-control-sm" accept="image/*">
+                                        </div>
+                                        {% if row.BuktiGambar %}
+                                            <div class="mb-1">
+                                                <input type="checkbox" name="hapus_gambar" value="1" id="hapus_gambar_lap_{{ loop.index0 }}">
+                                                <label for="hapus_gambar_lap_{{ loop.index0 }}" class="small">Hapus gambar saat ini</label>
+                                            </div>
+                                        {% endif %}
+                                        <div class="mb-1">
+                                            <button type="submit" class="btn btn-success btn-sm"><i class="bi bi-save"></i> Simpan</button>
+                                            <button type="button" class="btn btn-secondary btn-sm" onclick="toggleEditLap('{{ loop.index0 }}', false)"><i class="bi bi-x"></i></button>
+                                        </div>
+                                    </form>
+                                    <button class="btn btn-outline-primary btn-sm mt-1" onclick="toggleEditLap('{{ loop.index0 }}', true)"><i class="bi bi-pencil"></i></button>
+                                </td>
+                                <td>
+                                    <form method="POST" action="{{ url_for('delete_absensi') }}" style="display:inline;">
+                                        <input type="hidden" name="nis" value="{{ row.NIS }}">
+                                        <input type="hidden" name="tanggal" value="{{ tanggal }}">
+                                        <input type="hidden" name="jam" value="{{ row.Jam }}">
+                                        <input type="hidden" name="redirect_url" value="{{ request.url }}">
+                                        <button type="submit" class="btn btn-outline-danger btn-sm" onclick="return confirm('Hapus absensi ini?')"><i class="bi bi-trash"></i></button>
+                                    </form>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% endfor %}
+        {% else %}
+            <div class="alert alert-info">Belum ada data absensi dalam rentang tanggal yang dipilih.</div>
+        {% endif %}
+    </div>
+</div>
+
+<script>
+function toggleEditLap(idx, show) {
+    var form = document.getElementById('form-edit-lap-' + idx);
+    var ket = document.getElementById('keterangan-lap-' + idx);
+    if (show) {
+        form.classList.remove('d-none');
+        ket.style.display = 'none';
+    } else {
+        form.classList.add('d-none');
+        ket.style.display = '';
+    }
+}
+function toggleStatusEditLap(idx, show) {
+    var form = document.getElementById('form-status-lap-' + idx);
+    var stat = document.getElementById('status-lap-' + idx);
+    if (show) {
+        form.classList.remove('d-none');
+        stat.style.display = 'none';
+    } else {
+        form.classList.add('d-none');
+        stat.style.display = '';
+    }
+}
+</script>
+{% endblock %}

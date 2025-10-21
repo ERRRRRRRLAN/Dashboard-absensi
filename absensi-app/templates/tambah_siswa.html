@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+
+{% block title %}Tambah Siswa Baru{% endblock %}
+
+{% block content %}
+<div class="card shadow-sm border-0" style="border-radius:18px;">
+    <div class="card-header bg-success text-white" style="border-radius:18px 18px 0 0; font-weight:600; font-size:1.1rem;">
+        Formulir Tambah Siswa
+    </div>
+    <div class="card-body p-4">
+        {% if error_message %}
+        <div class="alert alert-danger" role="alert">
+            {{ error_message }}
+        </div>
+        {% endif %}
+        {% if success_message %}
+        <div class="alert alert-success" role="alert">
+            {{ success_message }}
+        </div>
+        {% endif %}
+        <form method="POST" action="{{ url_for('tambah_siswa') }}">
+            <div class="mb-3">
+                <label for="nis" class="form-label small text-muted">NIS</label>
+                <input type="text" class="form-control form-control-lg" id="nis" name="nis" required style="border-radius:8px;">
+            </div>
+            <div class="mb-3">
+                <label for="nama" class="form-label small text-muted">Nama Siswa</label>
+                <input type="text" class="form-control form-control-lg" id="nama" name="nama" required style="border-radius:8px;">
+            </div>
+            <div class="mb-3">
+                <label for="kelas" class="form-label small text-muted">Kelas</label>
+                <select class="form-select form-select-lg" id="kelas" name="kelas" required style="border-radius:8px;">
+                    <option value="" selected disabled>Pilih Kelas</option>
+                    <option value="X RPL 1">X RPL 1</option>
+                    <option value="X RPL 2">X RPL 2</option>
+                    <option value="X TKJ 1">X TKJ 1</option>
+                    <option value="X TKJ 2">X TKJ 2</option>
+                    <option value="X BC 1">X BC 1</option>
+                    <option value="X BC 2">X BC 2</option>
+                    <option value="XI RPL 1">XI RPL 1</option>
+                    <option value="XI RPL 2">XI RPL 2</option>
+                    <option value="XI TKJ 1">XI TKJ 1</option>
+                    <option value="XI TKJ 2">XI TKJ 2</option>
+                    <option value="XI BC 1">XI BC 1</option>
+                    <option value="XI BC 2">XI BC 2</option>
+                    <option value="XII RPL 1">XII RPL 1</option>
+                    <option value="XII RPL 2">XII RPL 2</option>
+                    <option value="XII TKJ 1">XII TKJ 1</option>
+                    <option value="XII TKJ 2">XII TKJ 2</option>
+                    <option value="XII BC 1">XII BC 1</option>
+                    <option value="XII BC 2">XII BC 2</option>
+                </select>
+            </div>
+            <div class="mb-3">
+                <label for="jenis_kelamin" class="form-label small text-muted">Jenis Kelamin</label>
+                <select class="form-select form-select-lg" id="jenis_kelamin" name="jenis_kelamin" required style="border-radius:8px;">
+                    <option value="" selected disabled>Pilih Jenis Kelamin</option>
+                    <option value="L">Laki-laki</option>
+                    <option value="P">Perempuan</option>
+                </select>
+            </div>
+            <button type="submit" class="btn btn-success w-100 py-2 fw-semibold" style="border-radius:8px; font-size:1.1rem; transition:background 0.2s;">
+                <i class="bi bi-person-plus-fill"></i> Tambah Siswa
+            </button>
+        </form>
+    </div>
+</div>
+{% endblock %}

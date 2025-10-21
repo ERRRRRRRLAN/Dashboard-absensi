@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+
+{% block title %}Catat Absensi Siswa{% endblock %}
+
+{% block content %}
+<div class="card shadow-sm border-0" style="border-radius:18px;">
+    <div class="card-header bg-primary text-white" style="border-radius:18px 18px 0 0; font-weight:600; font-size:1.1rem;">
+        Formulir Absensi
+    </div>
+    <div class="card-body p-4">
+            {% if success_message %}
+                <div class="alert alert-success mb-4" role="alert">
+                    {{ success_message }}
+                </div>
+            {% endif %}
+        <form method="POST" action="{{ url_for('absen') }}" enctype="multipart/form-data">
+            <div class="mb-3">
+                <label for="nis" class="form-label small text-muted">NIS Siswa</label>
+                <select class="form-select form-select-lg" id="nis" name="nis" required style="border-radius:8px;">
+                    <option value="" disabled {% if not (selected_nis is defined and selected_nis) and not request.args.get('nis', '') %}selected{% endif %}>Pilih NIS Siswa</option>
+                    {% for student in students %}
+                        <option value="{{ student.NIS }}" {% if (selected_nis is defined and student.NIS == selected_nis) or (student.NIS == request.args.get('nis', '')) %}selected{% endif %}>{{ student.NIS }} - {{ student.Nama }} ({{ student.Kelas }})</option>
+                    {% endfor %}
+                </select>
+                <div class="mt-2" id="nama-siswa-info" style="font-size:1rem; color:#333; font-weight:500;">
+                    {% set nis_val = selected_nis if selected_nis is defined else request.args.get('nis', '') %}
+                    {% set nama_siswa = '' %}
+                    {% for student in students %}
+                        {% if student.NIS == nis_val %}
+                            {% set nama_siswa = student.Nama %}
+                        {% endif %}
+                    {% endfor %}
+                    {% if nama_siswa %}
+                        Nama: {{ nama_siswa }}
+                    {% endif %}
+                </div>
+            </div>
+            <div class="mb-3">
+                <label for="tanggal" class="form-label small text-muted">Tanggal Absensi</label>
+                <input type="date" class="form-control form-control-lg" id="tanggal" name="tanggal" required value="{{ request.form.get('tanggal', '') or selected_date }}" style="border-radius:8px; font-size:1rem;">
+                <div class="form-text text-muted">Pilih tanggal absensi. Default: {{ selected_date }}.</div>
+            </div>
+            <div class="mb-3">
+                <label for="status" class="form-label small text-muted">Status Kehadiran</label>
+                <select class="form-select form-select-lg" id="status" name="status" required style="border-radius:8px;">
+                    <option value="" disabled selected>Pilih Status</option>
+                    <option value="Hadir">Hadir</option>
+                    <option value="Izin">Izin</option>
+                    <option value="Sakit">Sakit</option>
+                    <option value="Dispensasi">Dispensasi</option>
+                    <option value="Alpha">Alpha (Tanpa Keterangan)</option>
+                </select>
+            </div>
+            <div class="mb-3">
+                <label for="keterangan" class="form-label small text-muted">Keterangan (Opsional)</label>
+                <textarea class="form-control form-control-lg" id="keterangan" name="keterangan" rows="3" style="border-radius:8px;"></textarea>
+            </div>
+            <div class="mb-3">
+                <label for="bukti_gambar" class="form-label small text-muted">Upload Bukti/Gambar (Opsional)</label>
+                <input type="file" class="form-control" id="bukti_gambar" name="bukti_gambar" accept="image/*" style="border-radius:8px;">
+            </div>
+            <button type="submit" class="btn btn-primary w-100 py-2 fw-semibold" style="border-radius:8px; font-size:1.1rem; transition:background 0.2s;">
+                <i class="bi bi-save-fill"></i> Simpan Absensi
+            </button>
+        </form>
+    </div>
+</div>
+<script type="text/javascript">
+    // Data siswa dari server ke JS (pakai JSON agar tidak error Jinja)
+    var siswaData = {{ students|tojson|safe }};
+    var nisInput = document.getElementById('nis');
+    var namaInfo = document.getElementById('nama-siswa-info');
+    function updateNamaSiswa() {
+        var nis = nisInput.value;
+        // Cari nama siswa berdasarkan NIS
+        var siswa = siswaData.find(function(s) { return s.NIS === nis; });
+        if (siswa) {
+            namaInfo.textContent = 'Nama: ' + siswa.Nama;
+        } else {
+            namaInfo.textContent = '';
+        }
+    }
+    nisInput.addEventListener('input', updateNamaSiswa);
+    // Panggil sekali saat halaman dimuat agar nama langsung muncul jika NIS sudah terisi
+    updateNamaSiswa();
+</script>
+{% endblock %}

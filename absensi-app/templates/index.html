@@ -1,0 +1,216 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard Absensi{% endblock %}
+
+{% block content %}
+<div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-lg-6 g-4 mb-4">
+    <div class="col">
+        <div class="card h-100 shadow-sm border-0" style="min-height: 120px;">
+            <div class="card-body d-flex align-items-center justify-content-between">
+                <div class="flex-grow-1">
+                    <div class="fw-semibold text-muted small mb-1">Total Siswa</div>
+                    <div class="fs-3 fw-bold text-primary">{{ data.total_siswa }}</div>
+                </div>
+                <div class="ms-3 text-primary"><i class="bi bi-people-fill" style="font-size: 2.5rem; opacity: 0.8;"></i></div>
+            </div>
+        </div>
+    </div>
+    <div class="col">
+        <a href="{{ url_for('daftar_status', status='hadir') }}" class="text-decoration-none">
+            <div class="card h-100 shadow-sm border-0" style="min-height: 120px;">
+                <div class="card-body d-flex align-items-center justify-content-between">
+                    <div class="flex-grow-1">
+                        <div class="fw-semibold text-muted small mb-1">Hadir</div>
+                        <div class="fs-3 fw-bold text-success">{{ data.hadir_hari_ini }}</div>
+                    </div>
+                    <div class="ms-3 text-success"><i class="bi bi-check-circle-fill" style="font-size: 2.5rem; opacity: 0.8;"></i></div>
+                </div>
+            </div>
+        </a>
+    </div>
+    <div class="col">
+        <a href="{{ url_for('daftar_status', status='sakit') }}" class="text-decoration-none">
+            <div class="card h-100 shadow-sm border-0" style="min-height: 120px;">
+                <div class="card-body d-flex align-items-center justify-content-between">
+                    <div class="flex-grow-1">
+                        <div class="fw-semibold text-muted small mb-1">Sakit</div>
+                        <div class="fs-3 fw-bold text-warning">{{ data.sakit_hari_ini }}</div>
+                    </div>
+                    <div class="ms-3 text-warning"><i class="bi bi-thermometer-half" style="font-size: 2.5rem; opacity: 0.8;"></i></div>
+                </div>
+            </div>
+        </a>
+    </div>
+    <div class="col">
+        <a href="{{ url_for('daftar_status', status='dispensasi') }}" class="text-decoration-none">
+            <div class="card h-100 shadow-sm border-0" style="min-height: 120px;">
+                <div class="card-body d-flex align-items-center justify-content-between">
+                    <div class="flex-grow-1">
+                        <div class="fw-semibold text-muted small mb-1">Dispensasi</div>
+                        <div class="fs-3 fw-bold text-info">{{ data.dispensasi_hari_ini }}</div>
+                    </div>
+                    <div class="ms-3 text-info"><i class="bi bi-file-earmark-text" style="font-size: 2.5rem; opacity: 0.8;"></i></div>
+                </div>
+            </div>
+        </a>
+    </div>
+    <div class="col">
+        <a href="{{ url_for('daftar_status', status='alpha') }}" class="text-decoration-none">
+            <div class="card h-100 shadow-sm border-0" style="min-height: 120px;">
+                <div class="card-body d-flex align-items-center justify-content-between">
+                    <div class="flex-grow-1">
+                        <div class="fw-semibold text-muted small mb-1">Alpha</div>
+                        <div class="fs-3 fw-bold text-danger">{{ data.alpha_hari_ini }}</div>
+                    </div>
+                    <div class="ms-3 text-danger"><i class="bi bi-x-circle-fill" style="font-size: 2.5rem; opacity: 0.8;"></i></div>
+                </div>
+            </div>
+        </a>
+    </div>
+    <div class="col">
+        <a href="{{ url_for('daftar_status', status='belum_absen') }}" class="text-decoration-none">
+            <div class="card h-100 shadow-sm border-0" style="min-height: 120px;">
+                <div class="card-body d-flex align-items-center justify-content-between">
+                    <div class="flex-grow-1">
+                        <div class="fw-semibold text-muted small mb-1">Belum Absen</div>
+                        <div class="fs-3 fw-bold text-secondary">{{ data.belum_absen }}</div>
+                    </div>
+                    <div class="ms-3 text-secondary"><i class="bi bi-person-x-fill" style="font-size: 2.5rem; opacity: 0.8;"></i></div>
+                </div>
+            </div>
+        </a>
+    </div>
+</div>
+
+<div class="mb-3">
+    <form method="get" action="{{ url_for('index') }}" id="filterForm">
+        <div class="row">
+            <div class="col-md-6">
+                <div class="input-group mb-2">
+                    <span class="input-group-text"><i class="bi bi-calendar3 text-primary"></i></span>
+                    <input type="date" name="tanggal" class="form-control" value="{{ selected_date }}" onchange="document.getElementById('filterForm').submit();" required>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="input-group mb-2">
+                    <span class="input-group-text"><i class="bi bi-funnel text-primary"></i></span>
+                    <select name="kelas" class="form-select" onchange="document.getElementById('filterForm').submit();">
+                        <option value="All" {% if selected_class == 'All' %}selected{% endif %}>Semua Kelas</option>
+                        {% for kelas in unique_classes %}
+                        <option value="{{ kelas }}" {% if selected_class == kelas %}selected{% endif %}>{{ kelas }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+        </div>
+        <button type="button" class="btn btn-primary" onclick="setHariIni()"><i class="bi bi-calendar-check"></i> Set Hari Ini</button>
+    </form>
+</div>
+
+<div class="d-flex align-items-center justify-content-between mb-2 mt-4">
+    <div class="d-flex align-items-center">
+        <i class="bi bi-people text-primary me-2"></i>
+        <h5 class="mb-0 fw-bold text-primary">Daftar Siswa</h5>
+    </div>
+    <a href="{{ url_for('edit_siswa') }}" class="btn btn-outline-primary btn-sm">
+        <i class="bi bi-pencil-square"></i> Edit Siswa
+    </a>
+</div>
+
+<form method="get" action="{{ url_for('index') }}" class="mb-3">
+    <div class="input-group">
+        <span class="input-group-text"><i class="bi bi-search"></i></span>
+        <input type="text" name="q" class="form-control" placeholder="Cari siswa berdasarkan Nama, NIS, atau Kelas" value="{{ search_query }}">
+        <button class="btn btn-primary" type="submit"><i class="bi bi-search"></i> Cari</button>
+    </div>
+</form>
+<div class="table-responsive">
+    <table class="table align-middle table-hover table-borderless">
+        <thead class="table-light">
+            <tr>
+                <th>NIS</th>
+                <th>Nama</th>
+                <th>Kelas</th>
+                <th>L/P</th>
+                <th>Status Hari Ini</th>
+                <th>Aksi</th>
+            </tr>
+        </thead>
+        <tbody>
+{% if no_results %}
+    <tr>
+        <td colspan="6" class="text-center text-danger fw-bold">Nama tidak terdaftar</td>
+    </tr>
+{% else %}
+    {% for student in students %}
+    <tr>
+        <td class="fw-semibold">{{ student.NIS }}</td>
+        <td>{{ student.Nama }}</td>
+        <td>{{ student.Kelas }}</td>
+        <td>{{ student['L/P'] if 'L/P' in student else '-' }}</td>
+        <td>
+            {% if siswa_punya_riwayat_hari_ini.get(student.NIS) %}
+                {% set status = status_hari_ini.get(student.NIS) %}
+                {% if status == 'Hadir' %}
+                    <span class="badge bg-success">Hadir</span>
+                {% elif status == 'Izin' %}
+                    <span class="badge bg-info text-dark">Izin</span>
+                {% elif status == 'Sakit' %}
+                    <span class="badge bg-warning text-dark">Sakit</span>
+                {% elif status == 'Dispensasi' %}
+                    <span class="badge bg-primary">Dispensasi</span>
+                {% elif status == 'Alpha' %}
+                    <span class="badge bg-danger">Alpha</span>
+                {% else %}
+                    <span class="badge bg-secondary">{{ status }}</span>
+                {% endif %}
+            {% else %}
+                <span class="badge bg-secondary">Belum Absen</span>
+            {% endif %}
+        </td>
+        <td>
+            <a href="#" class="btn btn-sm btn-outline-primary px-3 py-1 btn-absen-dashboard" data-nis="{{ student.NIS }}" style="transition:background 0.2s;">
+                <i class="bi bi-pencil-square"></i> Absen
+            </a>
+            <a href="{{ url_for('hapus_siswa', nis=student.NIS) }}" class="btn btn-sm btn-outline-danger px-3 py-1 ms-1" onclick="return confirm('Apakah Anda yakin ingin menghapus siswa {{ student.Nama }} (NIS: {{ student.NIS }})?');" style="transition:background 0.2s;">
+                <i class="bi bi-trash"></i> Hapus
+            </a>
+        </td>
+    </tr>
+    {% endfor %}
+{% endif %}
+        </tbody>
+    </table>
+</div>
+
+{% block scripts %}
+<script type="text/javascript">
+    function setHariIni() {
+        var today = new Date().toISOString().split('T')[0];
+        document.querySelector('input[name="tanggal"]').value = today;
+        document.getElementById('filterForm').submit();
+    }
+
+    // Data siswa yang punya riwayat absen hari ini
+    var siswaPunyaRiwayat = {};
+    try {
+        siswaPunyaRiwayat = JSON.parse('{{ siswa_punya_riwayat_hari_ini|tojson|safe }}');
+    } catch (e) {}
+    document.querySelectorAll('.btn-absen-dashboard').forEach(function(btn) {
+        btn.addEventListener('click', function(e) {
+            e.preventDefault();
+            var nis = this.getAttribute('data-nis');
+            if (siswaPunyaRiwayat[nis]) {
+                // Sudah ada riwayat, langsung ke riwayat absen
+                window.location.href = "{{ url_for('riwayat_absen', nis='__NIS__') }}".replace('__NIS__', nis);
+            } else {
+                var url = new URL("{{ url_for('absen') }}", window.location.origin);
+                url.searchParams.set('nis', nis);
+                window.location.href = url.toString();
+            }
+        });
+    });
+</script>
+{% endblock %}
+
+{% endblock %}

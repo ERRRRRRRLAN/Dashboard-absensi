@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+
+    <title>Absen Siswa | Admin Panel</title>
+    <style>
+        body {
+            background-color: #f4f6fb;
+            font-family: 'Inter', Arial, sans-serif;
+        }
+        .sidebar {
+            height: 100vh;
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: 100;
+            padding: 32px 0 0;
+            box-shadow: 2px 0 16px 0 rgba(44,62,80,0.07);
+            background: linear-gradient(180deg, #23272f 0%, #343a40 100%);
+            width: 210px;
+            transition: width 0.2s;
+        }
+        .sidebar .nav-link {
+            font-weight: 500;
+            color: #bfc9d1;
+            border-radius: 8px;
+            margin: 4px 12px;
+            transition: background 0.2s, color 0.2s;
+            padding: 10px 18px;
+        }
+        .sidebar .nav-link.active, .sidebar .nav-link:hover {
+            color: #fff;
+            background: linear-gradient(90deg, #0d6efd 60%, #2563eb 100%);
+            box-shadow: 0 2px 8px 0 rgba(13,110,253,0.08);
+        }
+        .sidebar-heading {
+            font-size: 0.85rem;
+            letter-spacing: 1px;
+            color: #adb5bd !important;
+        }
+        .main-content {
+            margin-left: 210px;
+            padding: 32px 24px 24px 24px;
+            min-height: 100vh;
+            background: #f4f6fb;
+            transition: margin-left 0.2s;
+        }
+        .card {
+            border-radius: 18px;
+            box-shadow: 0 2px 16px 0 rgba(44,62,80,0.07);
+            border: none;
+            transition: box-shadow 0.2s;
+        }
+        .card:hover {
+            box-shadow: 0 6px 32px 0 rgba(44,62,80,0.13);
+        }
+        .card-header {
+            border-radius: 18px 18px 0 0;
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+        .table {
+            background: #fff;
+            border-radius: 12px;
+            overflow: hidden;
+        }
+        .btn {
+            border-radius: 8px;
+            font-weight: 500;
+            letter-spacing: 0.5px;
+        }
+        .display-4 {
+            font-size: 2.7rem;
+        }
+        @media (max-width: 900px) {
+            .sidebar { width: 60px; }
+            .main-content { margin-left: 60px; }
+            .sidebar .nav-link span { display: none; }
+            .sidebar .nav-link { text-align: center; padding: 10px 0; }
+        }
+        @media (max-width: 600px) {
+            .main-content { padding: 12px 4px; }
+        }
+        .sticky-header {
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            background: #f4f6fb;
+        }
+        .border-bottom {
+            border-bottom: 2px solid #e3e6f0 !important;
+        }
+        /* Flash message styles */
+        .alert-dismissible .btn-close {
+            padding: 1.25rem 1rem;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container-fluid">
+    <div class="row">
+        <nav id="sidebarMenu" class="col-md-3 col-lg-2 d-md-block sidebar">
+            <div class="position-sticky pt-3">
+                <h6 class="sidebar-heading d-flex justify-content-between align-items-center px-3 mt-4 mb-1 text-muted text-uppercase">
+                    <span>Menu Utama</span>
+                </h6>
+                <ul class="nav flex-column">
+                    <li class="nav-item">
+                        <a class="nav-link {% if request.endpoint == 'index' %}active{% endif %}" aria-current="page" href="{{ url_for('index') }}">
+                            <i class="bi bi-house-door-fill"></i>
+                            Dashboard
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {% if request.endpoint == 'absen' %}active{% endif %}" href="{{ url_for('absen') }}">
+                            <i class="bi bi-person-check-fill"></i>
+                            Catat Absensi
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {% if request.endpoint == 'laporan' %}active{% endif %}" href="{{ url_for('laporan') }}">
+                            <i class="bi bi-file-earmark-bar-graph-fill"></i>
+                            Laporan
+                        </a>
+                    </li>
+                </ul>
+
+                <h6 class="sidebar-heading d-flex justify-content-between align-items-center px-3 mt-4 mb-1 text-muted text-uppercase">
+                    <span>Pengaturan</span>
+                </h6>
+                <ul class="nav flex-column mb-2">
+                    <li class="nav-item">
+                        <a class="nav-link {% if request.endpoint == 'tambah_siswa' %}active{% endif %}" href="{{ url_for('tambah_siswa') }}">
+                            <i class="bi bi-person-plus-fill"></i>
+                            Tambah Siswa
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </nav>
+
+        <main class="col-md-9 ms-sm-auto col-lg-10 main-content">
+            <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom sticky-header">
+                <h1 class="h2 mb-0">{% block title %}{% endblock %}</h1>
+            </div>
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="alert alert-{{ 'success' if category == 'success' else 'danger' if category == 'danger' else 'warning' if category == 'warning' else 'info' }} alert-dismissible fade show" role="alert">
+                            {{ message }}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js" integrity="sha384-C6RzsynM9kWDrMNeT87bh95OGNyZPhcTNXj1NW7RuBCsyN/o0jlpcV8Qyq46cDfL" crossorigin="anonymous"></script>
+</body>
+</html>
